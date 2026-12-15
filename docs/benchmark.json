@@ -1,0 +1,17 @@
+{
+  "python": "3.13.14",
+  "seed": 42,
+  "requested": 240,
+  "accepted": 240,
+  "exhausted": 0,
+  "success_pct": 100.0,
+  "attempts": 240,
+  "rejected": 0,
+  "rejection_pct": 0.0,
+  "failed_checks": {},
+  "total_ms": 1366.65,
+  "mean_ms": 5.69,
+  "median_ms": 4.64,
+  "p95_ms": 13.17,
+  "max_ms": 15.31
+}
