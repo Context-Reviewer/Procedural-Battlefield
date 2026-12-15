@@ -63,21 +63,31 @@ def scatter(c, routes, rng):
     rng.shuffle(plots)
     cover, blocks = set(), set()
     cover_cap, block_cap = c.budgets()
+
+    def footprint(piece):
+        return piece | set(map(c.rotate, piece)) if c.symmetric else piece
+
     for x, y in plots:
-        if len(blocks) < block_cap:
-            group, cap = blocks, block_cap
-            piece = {(x + i, y + j) for i in range(2) for j in range(2)}
-        elif len(cover) < cover_cap:
-            group, cap = cover, cover_cap
-            piece = {(x + rng.randrange(2), y + j) for j in range(2)}
-        else:
+        piece = footprint({(x + i, y + j) for i in range(2) for j in range(2)})
+        if len(blocks) + len(piece) > block_cap:
             break
-        if c.symmetric:
-            piece |= set(map(c.rotate, piece))
-        if not piece & routes and len(group) + len(piece) <= cap:
-            group.update(piece)
-        elif group is blocks and cap - len(group) < len(piece):
-            block_cap = len(group)
+        if piece.isdisjoint(routes):
+            blocks.update(piece)
+
+    # Revisit partial plots beside routes where a full obstacle could not fit.
+    occupied = routes | blocks
+    rng.shuffle(plots)
+    for x, y in plots:
+        if len(cover) >= cover_cap:
+            break
+        options = [{(x + i, y), (x + i, y + 1)} for i in range(2)]
+        options.extend({(x, y + j), (x + 1, y + j)} for j in range(2))
+        rng.shuffle(options)
+        for option in options:
+            piece = footprint(option)
+            if len(cover) + len(piece) <= cover_cap and piece.isdisjoint(occupied):
+                cover.update(piece)
+                break
     return cover, blocks
 
 

@@ -55,6 +55,13 @@ class LayoutTests(unittest.TestCase):
             )
             self.assertNotEqual(a["height"], b["height"])
 
+    def test_dense_layout_retains_both_object_types(self):
+        c = Config(lanes=5, cover=100, obstacles=100, environment=100)
+        for seed in range(15):
+            m = generate(seed, c)
+            self.assertGreaterEqual(len(m["cover"]), 40)
+            self.assertTrue(m["obstacles"])
+
     def test_fort_variation_and_damage(self):
         forts = {tuple(p for p in generate(i)["walls"] if p[0] <= 8) for i in range(8)}
         self.assertGreater(len(forts), 1)
