@@ -1,20 +1,46 @@
 # Procedural Battlefield
 
-A standalone Python engine and local map studio for experimenting with procedural FPS layouts. Build a grid, inspect the routes and fortified starts, then export the same layout as JSON and SVG. All geometry is placeholder geometry.
+A standalone Python engine and local map studio for experimenting with procedural FPS layouts. Generate terrain and fortified layouts, inspect routes in 2D or 3D and export editable GLB or OBJ geometry. The engine uses original placeholder modules.
+
+**[Explore the interactive sample](https://context-reviewer.github.io/Procedural-Battlefield/) · [Download the sample GLB](https://context-reviewer.github.io/Procedural-Battlefield/examples/trench.glb) · [Release files](https://github.com/Context-Reviewer/Procedural-Battlefield/releases)**
+
+![Local studio with an orbit view of a generated obstacle field](assets/studio.png)
+
+The hosted sample loads a prebuilt model. For interactive generation, use Python 3.10 or later with the standard library. Download and extract the source archive or clone the repository.
+
+```sh
+git clone https://github.com/Context-Reviewer/Procedural-Battlefield.git
+cd Procedural-Battlefield
+python -m studio
+```
+
+## Inspect and export
+
+Use a WebGL 2 browser. Drag to orbit, right-drag to pan and scroll to zoom. Toggle terrain, structures, spawn dots and lanes. Switch to Overhead or the original 2D plan. In Ground view drag to look and use WASD or arrow keys to follow the terrain. This camera can pass through walls.
+
+![Ground inspection](assets/ground.png)
+
+The local viewer uses a bundled MIT-licensed Three.js build and requires no CDN. Both the studio and the exported GLB use the same triangles. Download metadata to preserve configuration, checks, travel distances, spawn points and route coordinates. Keep OBJ and MTL together after extracting their ZIP.
+
+```sh
+python -m engine --profile trench --seed 72 --models both
+python -m engine --profile crater --seed 100 --count 8 --models glb --resolution 2 --crater-depth 3 --out output/review
+python -m engine --help
+```
+
+The first command recreates the hosted model. The second evaluates eight consecutive seeds. CLI model export skips failed candidates and returns a nonzero exit code if any fail. Start each review batch in a fresh output directory to avoid stale files. The studio allows diagnostic inspection and download of flagged layouts. Review its status before accepting a model.
+
+See [geometry controls and asset libraries](docs/geometry.md), [measured performance and dependencies](docs/verification-0.3.md) and the [sample metadata](examples/trench.metadata.json).
+
+## Layout example
 
 ![Five-lane trench layout](assets/trench-72.svg)
 
 [Five-lane trench data](examples/trench-72.json) · Large, seed 72, rotational symmetry
 
-## Run locally
+## Local server
 
-Use Python 3.10 or later with its standard library. No packages or build step are required. From the repository root, run
-
-```sh
-python -m studio
-```
-
-Open [127.0.0.1:8042](http://127.0.0.1:8042/). Choose a size, edit the dimensions or weights, then select **Generate map**. **New seed** generates immediately. JSON and SVG downloads correspond to the displayed map. Use `--port 8050` if needed. Stop with Ctrl+C.
+Open [127.0.0.1:8042](http://127.0.0.1:8042/). Choose a size, edit the dimensions or weights, then select **Generate map**. **New seed** generates immediately. GLB, OBJ, metadata, JSON and SVG downloads correspond to the displayed map. Use `--port 8050` if needed. Stop with Ctrl+C.
 
 ## Generate from the command line
 
@@ -70,11 +96,11 @@ python -m unittest discover -s tests -v
 python -m engine --batch 240 --seed 42
 ```
 
-Batch mode uses only count and starting seed. It cycles through all size/profile pairs every 12 requests and both modes every 24, varying lane counts and weights. It reports per-request generation and validation time including retries, excluding file export and browser rendering. A failed request produces a nonzero exit status. See [release verification](docs/verification.md).
+Batch mode uses only count and starting seed. It cycles through all size/profile pairs every 12 requests and both modes every 24, varying lane counts and weights. It reports per-request generation and validation time including retries, excluding file export and browser rendering. A failed request produces a nonzero exit status. See [v0.2.0 results](docs/verification.md). Run `python -m tools.benchmark_models` separately for [3D measurements](docs/verification-0.3.md).
 
 ## Scope and releases
 
-Connectivity uses four neighbors. Heights have no movement cost. Lane checks establish paths within bands, without guaranteeing clearance for a particular player radius. Grid sightlines sample spawn points and gate cells. They cannot establish protection from every viewpoint. Structural acceptance does not measure gameplay balance, navigation in 3D or rendering speed.
+Connectivity uses four neighbors. The 3D travel estimate includes elevation changes. The underlying grid checks use uniform cost. Lane checks establish paths within bands, without guaranteeing clearance for a particular player radius. Grid sightlines sample spawn points and gate cells. They cannot establish protection from every viewpoint. Structural acceptance does not measure gameplay balance, navigation in 3D or rendering speed.
 
 Releases follow semantic versioning with annotated `vMAJOR.MINOR.PATCH` Git tags. During 0.x, minor updates may change layout schemas or seed outputs. See [changes](CHANGELOG.md), [roadmap](ROADMAP.md) and the [MIT license](LICENSE).
 
