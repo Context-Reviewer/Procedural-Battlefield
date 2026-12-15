@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Procedural Battlefield · Map studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101d20;color:#edf4ef;font:15px system-ui,sans-serif}
+header,main,footer,.row{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+header{padding:19px 3vw;border-bottom:1px solid #364549}
+h1,h2{margin:0;font-size:19px;letter-spacing:-.4px}
+h1:before{content:"";display:inline-block;width:17px;height:17px;vertical-align:-2px;margin-right:11px;background:repeating-linear-gradient(120deg,#bcec79 0 4px,transparent 4px 6px)}
+small,output,#status{font:13px monospace;color:#bcec79}
+main{align-items:start;gap:3vw;padding:25px 3vw}
+form{width:286px;flex:none;display:grid;gap:14px}
+label{display:block;color:#c5d2cf;font-size:14px;flex:1;min-width:0}
+input,select,button,a{font:inherit;border-radius:5px;color:inherit;background:#1e2d31;border:1px solid #455457;padding:9px;width:100%;margin-top:5px;accent-color:#bcec79}
+button,a{cursor:pointer;font-weight:600;text-align:center;text-decoration:none}
+button:hover,a:hover{border-color:#bcec79}
+button[type=submit]{background:#bcec79;color:#12251a}
+button:disabled{opacity:.6}
+#randomize{width:auto;align-self:end;font-size:14px}
+output{float:right}
+input[type=range]{padding:0;display:block;margin:9px 0 0}
+section{min-width:0;flex:1}
+figure{background-color:#17272a;background-image:radial-gradient(#334649 1px,transparent 1px);background-size:14px 14px;margin:16px 0;padding:22px;display:grid;place-items:center;border:1px solid #364549;border-radius:6px}
+img{width:100%;max-height:65vh;object-fit:contain}
+nav{display:flex;gap:8px;font-size:13px}
+nav a{margin:0}
+ul{padding:0;display:flex;flex-wrap:wrap;gap:16px;list-style:none;color:#c5d2cf;font-size:13px}
+li:before{content:"";display:inline-block;background:var(--c);width:11px;height:11px;margin-right:6px;border:1px solid #ffffff30;vertical-align:-1px}
+#message{margin:0;color:#ffaf92}
+@media(max-width:790px){main{display:block}form{width:100%;grid-template-columns:1fr 1fr;margin-bottom:24px}form>*{min-width:0}.row,form button[type=submit],#message{grid-column:1/-1}figure{padding:6px}h1{font-size:16px}}
+</style>
+<header><h1>Procedural Battlefield</h1><small>MAP STUDIO &nbsp; / &nbsp; 0.2.0</small></header>
+<main>
+<form>
+<div class="row"><label>Seed<input name="seed" type="number" required value="42" min="-9007199254740991" max="9007199254740991"></label><button id="randomize" type="button">New seed</button></div>
+<label>Map size<select id="size"></select></label>
+<div class="row"><label>Width<input name="width" required type="number" min="41" max="241"></label><label>Height<input name="height" required type="number" min="31" max="161"></label><label>Lanes<input name="lanes" type="number" required min="3" value="3"></label></div>
+<label>Environment<select name="profile"><option value="obstacle">Obstacle field</option><option value="trench">Trench</option><option value="crater">Crater</option></select></label>
+<label>Layout<select name="mode"><option value="symmetric">Rotational symmetry</option><option value="asymmetric">Asymmetric</option></select></label>
+<label>Cover density<output></output><input type="range" name="cover" value="60"></label>
+<label>Obstacle density<output></output><input type="range" name="obstacles" value="45"></label>
+<label>Terrain variation<output></output><input type="range" name="terrain" value="60"></label>
+<label>Environment intensity<output></output><input type="range" name="environment" value="70"></label>
+<button type="submit">Generate map</button>
+<p role="alert" id="message"></p>
+</form>
+<section>
+<footer><h2 id="title">Layout</h2><nav><a id="json">JSON ↓</a><a id="svg">SVG ↓</a></nav></footer>
+<figure><img alt="Top-down battlefield layout"></figure>
+<footer><small id="stats"></small><span id="status" role="status"></span></footer>
+<ul><li style="--c:#26373a">Fort wall</li><li style="--c:#576b68">Obstacle</li><li style="--c:#aa7544">Cover</li><li style="--c:#b6c9a6">Route</li><li style="--c:#73978f">Low ground</li><li style="--c:#c7b990">High ground</li><li style="--c:#0063cb">Blue</li><li style="--c:#dd3f27">Red</li></ul>
+</section>
+</main>
+<script>
+const presets=__PRESETS__;
+const $=selector=>document.querySelector(selector);
+const form=$('form'), fields=form.elements, size=$('#size');
+for(const [name,[w,h]] of Object.entries(presets)){
+  size.add(new Option(name[0].toUpperCase()+name.slice(1)+' · '+w+' × '+h,name));
+}
+size.add(new Option('Custom','custom'));
+function laneLimit(){
+  fields.lanes.max=1+Math.floor((fields.height.value-13)/7);
+}
+size.onchange=()=>{
+  if(size.value==='custom')return;
+  [fields.width.value,fields.height.value]=presets[size.value];
+  laneLimit();
+  fields.lanes.value=Math.min(fields.lanes.value,fields.lanes.max);
+};
+size.value='medium';
+size.onchange();
+fields.width.oninput=fields.height.oninput=()=>{size.value='custom';laneLimit()};
+for(const slider of form.querySelectorAll('[type=range]')){
+  slider.oninput=()=>slider.previousElementSibling.value=slider.value;
+  slider.oninput();
+}
+function download(id,data,type,stem){
+  const a=$('#'+id);
+  if(a.href) URL.revokeObjectURL(a.href);
+  a.href=URL.createObjectURL(new Blob([data],{type}));
+  a.download=stem+'.'+id;
+  return a.href;
+}
+$('#randomize').onclick=()=>{
+  fields.seed.value=crypto.getRandomValues(new Uint32Array(1))[0];
+  form.requestSubmit();
+};
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const query=new URLSearchParams(new FormData(form));
+  form.querySelectorAll('button').forEach(b=>b.disabled=true);
+  $('#message').textContent='';
+  $('#status').textContent='Generating…';
+  try{
+    const response=await fetch('/layout?'+query);
+    if(!response.ok) throw Error(await response.text());
+    const {layout:m,svg}=await response.json();
+    const stem=m.profile+'-'+m.seed;
+    download('json',JSON.stringify(m),'application/json',stem);
+    $('img').src=download('svg',svg,'image/svg+xml',stem);
+    $('#title').textContent=m.profile.toUpperCase()+' / '+m.seed;
+    $('#stats').textContent=m.width+' × '+m.height_cells+' cells · '+m.config.lanes+' lanes · '+(m.config.symmetric?'Symmetric':'Asymmetric');
+    $('#status').textContent='✓ '+Object.keys(m.checks).length+' checks passed';
+  }catch(error){
+    $('#message').textContent=error.message;
+    $('#status').textContent='Generation failed';
+  }finally{form.querySelectorAll('button').forEach(b=>b.disabled=false)}
+};
+form.requestSubmit();
+</script>
+</html>
