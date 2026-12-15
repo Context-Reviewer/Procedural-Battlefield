@@ -76,4 +76,8 @@ Batch mode uses only count and starting seed. It cycles through all size/profile
 
 Connectivity uses four neighbors. Heights have no movement cost. Lane checks establish paths within bands, without guaranteeing clearance for a particular player radius. Grid sightlines sample spawn points and gate cells. They cannot establish protection from every viewpoint. Structural acceptance does not measure gameplay balance, navigation in 3D or rendering speed.
 
-Releases follow semantic versioning with annotated `vMAJOR.MINOR.PATCH` Git tags. During 0.x, minor updates may change layout schemas or seed outputs. See [changes](CHANGELOG.md), [roadmap](ROADMAP.md) and the [pending license decision](LICENSE).
+Releases follow semantic versioning with annotated `vMAJOR.MINOR.PATCH` Git tags. During 0.x, minor updates may change layout schemas or seed outputs. See [changes](CHANGELOG.md), [roadmap](ROADMAP.md) and the [MIT license](LICENSE).
+
+## Contributing
+
+Fork the repository, create a topic branch from main and add a focused test for each behavior change. Run both test commands above and include the seed and configuration for any layout issue. Open a pull request with the results and a preview for visual changes. Keep the original release directory intact. Only contribute work you can redistribute under the project license.
