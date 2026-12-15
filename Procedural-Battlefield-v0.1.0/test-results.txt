@@ -1,0 +1,14 @@
+test_batch (test_generator.LayoutTests.test_batch) ... ok
+test_blocked_lane (test_generator.LayoutTests.test_blocked_lane) ... ok
+test_boundary_break (test_generator.LayoutTests.test_boundary_break) ... ok
+test_disconnected_walkable (test_generator.LayoutTests.test_disconnected_walkable) ... ok
+test_profile_elevation (test_generator.LayoutTests.test_profile_elevation) ... ok
+test_removed_spawn_baffle (test_generator.LayoutTests.test_removed_spawn_baffle) ... ok
+test_reproducible (test_generator.LayoutTests.test_reproducible) ... ok
+test_seed_changes_layout (test_generator.LayoutTests.test_seed_changes_layout) ... ok
+test_unsupported_profile (test_generator.LayoutTests.test_unsupported_profile) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.763s
+
+OK

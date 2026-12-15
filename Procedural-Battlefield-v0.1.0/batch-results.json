@@ -1,0 +1,7 @@
+{
+  "maps": 90,
+  "first_attempt_passes": 84,
+  "total_candidates_examined": 99,
+  "mean_generation_ms": 17.58,
+  "max_generation_ms": 80.87
+}
