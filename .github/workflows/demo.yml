@@ -1,0 +1,35 @@
+name: Publish model preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'studio/**'
+      - 'examples/trench.*'
+      - '.github/workflows/demo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage only the viewer and sample
+        run: |
+          mkdir -p site/examples
+          cp studio/{viewer.js,studio.css,three-vendor.js} site/
+          sed 's|\.\./examples/|./examples/|g' studio/demo.html > site/index.html
+          cp examples/{trench.glb,trench.metadata.json} site/examples/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

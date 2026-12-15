@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Procedural Battlefield · Trench preview</title>
+    <link href="./studio.css" rel="stylesheet" />
+  </head>
+  <body class="demo">
+    <header>
+      <h1>Procedural Battlefield</h1>
+      <small>3D DEMO &nbsp; / &nbsp; 0.3.0</small>
+    </header>
+    <main>
+      <section>
+        <div class="bar">
+          <h2>Trench · Sample battlefield</h2>
+          <nav aria-label="Download sample">
+            <a href="../examples/trench.glb" download>GLB ↓</a
+            ><a href="../examples/trench.metadata.json" download>Metadata ↓</a>
+          </nav>
+        </div>
+        <div id="viewer"></div>
+        <div class="bar">
+          <span id="status" role="status">Loading model…</span>
+          <a href="https://github.com/Context-Reviewer/Procedural-Battlefield"
+            >Generate your own map locally ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <script type="module">
+      import { show } from "./viewer.js";
+      const status = document.querySelector("#status");
+      try {
+        const [file, info] = await Promise.all([
+          fetch("../examples/trench.glb"),
+          fetch("../examples/trench.metadata.json"),
+        ]);
+        if (!file.ok || !info.ok) throw Error("Sample files unavailable");
+        const metadata = await info.json();
+        await show(await file.arrayBuffer(), metadata);
+        status.textContent = "Seed " + metadata.seed + " · Pre-generated model";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    </script>
+  </body>
+</html>
